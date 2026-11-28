@@ -4,6 +4,8 @@
     box-sizing: border-box;
 }
 
+/* Imagem de fundo fixa. O cinza é reserva caso a imagem não carregue.
+O texto é branco porque o fundo é escuro */
 body {
     font-family: "Segoe UI", Arial, sans-serif;
 
@@ -23,6 +25,8 @@ body {
     padding: 30px 40px;
 }
 
+/* Botão de voltar com efeito de vidro fosco (fundo escuro translúcido + blur).
+O -webkit- é pro Safari */
 .botao-voltar {
     display: inline-block;
 
@@ -52,6 +56,7 @@ body {
     transform: translateY(-3px);
 }
 
+/* Faixa do topo com título à esquerda e busca à direita, mesmo efeito de vidro */
 .usuarios-topo {
     display: flex;
 
@@ -98,6 +103,8 @@ body {
     font-size: 15px;
 }
 
+/* Campo de busca translúcido. Tirei o outline padrão,
+então o foco aparece pela borda mais clara */
 .campo-busca input {
     width: 300px;
 
@@ -130,6 +137,8 @@ body {
     background: rgba(255, 255, 255, 0.15);
 }
 
+/* Caixa das tabelas (usuários e histórico). O overflow-x: auto faz a tabela
+rolar na horizontal só aqui dentro quando a tela é estreita */
 .tabela-container {
     width: 100%;
 
@@ -190,10 +199,13 @@ tbody tr:hover {
     background: rgba(255, 255, 255, 0.08);
 }
 
+/* A última linha não precisa da linha de baixo */
 tbody tr:last-child td {
     border-bottom: none;
 }
 
+/* Etiqueta de cargo. A cor vem da segunda classe (.administrador, .usuario,
+.gestor), que o JS escolhe conforme o cargo */
 .cargo {
     display: inline-block;
 
@@ -229,6 +241,8 @@ tbody tr:last-child td {
     color: #9CFFBE;
 }
 
+/* Coluna de ações: o nowrap mantém os dois botões na mesma linha.
+O font-family é repetido porque <button> não herda a fonte da página */
 .acoes {
     white-space: nowrap;
 }
@@ -278,6 +292,7 @@ tbody tr:last-child td {
     transform: translateY(-2px);
 }
 
+/* Até 900px: o topo empilha e a busca ocupa a largura toda */
 @media (max-width: 900px) {
 
     .usuarios-container {
@@ -299,6 +314,7 @@ tbody tr:last-child td {
     }
 }
 
+/* Bloco do histórico de alterações, com espaço em cima e título próprio */
 .historico-container {
     margin-top: 30px;
 }
@@ -312,6 +328,7 @@ tbody tr:last-child td {
     font-weight: 600;
 }
 
+/* Celular: menos espaço nas bordas e fontes menores */
 @media (max-width: 600px) {
 
     .usuarios-container {

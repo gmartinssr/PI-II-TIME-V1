@@ -3,6 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
+    <!-- Controle de acesso, carregado antes do resto da página.
+    O data-perfis="1" indica quais perfis podem entrar nesta tela -->
     <script src="../comum/controleAcesso.js" data-perfis="1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -15,10 +17,13 @@
 
     <div class="usuarios-container">
 
+        <!-- Volta para o perfil, que é de onde essa tela é aberta -->
         <a href="../usuarios/indexUsuarios.html" class="botao-voltar">
             ← Voltar para Meu Perfil
         </a>
 
+        <!-- Faixa do topo: título à esquerda e busca à direita.
+        O #perfilLogado começa vazio e o JS escreve nele (dedução pelo id) -->
         <section class="usuarios-topo">
 
             <div>
@@ -31,6 +36,7 @@
                 </p>
             </div>
 
+            <!-- Campo de busca, o JS lê pelo id "buscarUsuario" -->
             <div class="campo-busca">
                 <input
                     type="text"
@@ -41,6 +47,7 @@
 
         </section>
 
+        <!-- Tabela de usuários. O <tbody> começa vazio e o JS monta as linhas nele -->
         <section class="tabela-container">
 
             <table>
@@ -60,6 +67,8 @@
 
         </section>
 
+                <!-- Histórico de alterações das demandas: quem mudou, em qual demanda
+                e o que mudou. Também é preenchido pelo JS no #listaHistorico -->
                 <section class="historico-container">
             <h2 class="historico-titulo">Histórico de alterações</h2>
 
@@ -82,6 +91,7 @@
 
     </div>
 
+    <!-- Script por último pra o HTML já ter carregado antes de ele rodar -->
     <script src="scriptVerUsuarios.js"></script>
 </body>
 
