@@ -6,6 +6,7 @@ import oracledb from "oracledb";
 import { validarFeriado } from "./feriados.js";
 
 const app = express();
+// Porta 3333 por padrão. Com SERVE_FRONTEND=true o backend também entrega as telas
 const port = Number(process.env.PORT) || 3333;
 const servirTelas = process.env.SERVE_FRONTEND === "true";
 
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use((request, response, next) => {
     const origem = request.headers.origin;
 
+    // Só estas origens (portas do front) podem chamar a API
     const origensLiberadas = [
         "http://localhost:3030",
         "http://localhost:5500",
@@ -31,6 +33,7 @@ app.use((request, response, next) => {
         "GET, POST, PUT, PATCH, DELETE, OPTIONS"
     );
 
+    // O navegador manda um OPTIONS antes de PATCH/PUT/DELETE, só responde OK
     if (request.method === "OPTIONS") {
         return response.sendStatus(204);
     }
@@ -59,6 +62,7 @@ app.post("/api/login", async (request, response) => {
         erros.senha = validarSenha(senha);
     }
 
+    // Tira as chaves vazias, sobram só os campos que deram erro
     if (!erros.email) {
         delete erros.email;
     }
@@ -114,6 +118,8 @@ app.post("/api/login", async (request, response) => {
 
         const usuario = (resultado.rows?.[0] as UsuarioLogin | undefined);
 
+        // 404 = email não existe, 403 = usuário inativo, 401 = senha errada.
+        // O front compara o texto dessas mensagens, então não mudar a frase
         if (!usuario) {
             response.status(404).json({
                 valido: false,
@@ -138,6 +144,7 @@ app.post("/api/login", async (request, response) => {
             return;
         }
 
+        // Devolve só os dados públicos, a senha não sai daqui
         response.status(200).json({
             valido: true,
             mensagem: "Login realizado com sucesso.",
@@ -166,6 +173,7 @@ app.post("/api/login", async (request, response) => {
     }
 });
 
+// Dados do usuário que podem sair pela API (sem senha)
 interface UsuarioPublico {
     idUsuario: number;
     nome: string;
@@ -338,6 +346,7 @@ app.patch("/api/usuarios/:id/senha", async (request, response) => {
             return;
         }
 
+        // Só troca se a senha atual estiver certa. O commit grava a alteração
         await conexao.execute(
             `UPDATE usuario
              SET senha = :novaSenha
@@ -363,6 +372,7 @@ app.patch("/api/usuarios/:id/senha", async (request, response) => {
 
 // No "npm start" o próprio backend também entrega as telas.
 if (servirTelas) {
+  // A pasta do projeto fica duas pastas acima deste arquivo
   const pastaProjeto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const arquivosDasTelas = express.static(pastaProjeto);
 
@@ -416,6 +426,7 @@ function validarEmail(email: string): string | undefined {
     return "O domínio deve estar no formato exemplo.com.";
   }
 
+  // Domínios aceitos no e-mail
   const finaisAceitos = [
     "com",
     "com.br",
@@ -473,6 +484,7 @@ app.get("/api/dashboard", async (_request, response) => {
         const pool = await iniciarPool();
         conexao = await pool.getConnection();
 
+        // Total geral de demandas
         const buscaTotal = await conexao.execute(
             `SELECT COUNT(*) AS TOTAL FROM demanda`,
             [],
@@ -483,6 +495,8 @@ app.get("/api/dashboard", async (_request, response) => {
             (buscaTotal.rows?.[0] as { TOTAL: number })?.TOTAL ?? 0
         );
 
+        // Quantidade por status. O banco devolve o nome em minúsculo e com acento,
+        // e o switch converte pra chave que o front usa (abertas, andamento...)
         const buscaStatus = await conexao.execute(
             `SELECT LOWER(s.nome) AS NOME, COUNT(*) AS QUANTIDADE
              FROM demanda d
@@ -525,6 +539,7 @@ app.get("/api/dashboard", async (_request, response) => {
             }
         }
 
+        // Mesma ideia para prioridades e tipos
         const buscaPrioridades = await conexao.execute(
             `SELECT LOWER(p.nome) AS NOME, COUNT(*) AS QUANTIDADE
              FROM demanda d
@@ -601,6 +616,7 @@ app.get("/api/dashboard", async (_request, response) => {
             }
         }
 
+        // Críticas ainda abertas, as de prazo mais próximo primeiro
         const buscaCriticas = await conexao.execute(
             `SELECT
                 d.id_demanda AS "id",
@@ -622,6 +638,8 @@ app.get("/api/dashboard", async (_request, response) => {
             prazo: string | null;
         }[];
 
+        // Prazos de hoje até 7 dias à frente. Não filtra por status,
+        // então demandas concluídas também entram
         const buscaPrazos = await conexao.execute(
             `SELECT
                 d.id_demanda AS "id",
@@ -694,11 +712,13 @@ app.get("/api/demandas", async (request, response) => {
             ordem
         } = request.query;
 
+        // Cada filtro só entra no WHERE se vier na URL. Valor fora da lista dá erro 400
         const filtros: string[] = [];
         const binds: Record<string, string> = {};
 
         filtros.push("pr.ativo = 1");  
 
+        // Traduz o valor da URL (andamento) para o nome que está no banco (Em andamento)
         const opcoesStatus: Record<string, string> = {
             aberta: "Aberta",
             andamento: "Em andamento",
@@ -774,6 +794,7 @@ app.get("/api/demandas", async (request, response) => {
             binds.busca = `%${busca.trim().toLowerCase()}%`;
         }
 
+        // Só colunas desta lista podem ordenar, isso evita SQL injection no ORDER BY
         const colunasOrdem: Record<string, string> = {
             id: "d.id_demanda",
             titulo: "d.titulo",
@@ -866,6 +887,7 @@ app.get("/api/demandas", async (request, response) => {
 
         const demandas = (resultado.rows ?? []).map((linha) => ({
             ...linha,
+            // Sem responsável vira "Não atribuído"
             responsavel: linha.responsavel ?? "Não atribuído"
         }));
 
@@ -889,6 +911,7 @@ app.get("/api/demandas", async (request, response) => {
     }
 });
 
+// Tipos e regras da demanda. As regras de tamanho são as mesmas do front
 type StatusDemanda = "aberta" | "andamento" | "revisao" | "concluida" | "cancelada";
 type Prioridade = "baixa" | "media" | "alta" | "critica";
 type Tipo = "tarefa" | "defeito" | "melhoria" | "documentação";
@@ -962,8 +985,10 @@ function validarDemanda(corpo: unknown): Validacao {
  
   const titulo = texto(body.titulo);
   const descricao = texto(body.descricao);
+  // No front "categoria" é o tipo da demanda, aqui vira "tipo" 
   const categoria = texto(body.categoria).toLowerCase();
   const projeto = texto(body.projeto);
+  // Sem prioridade escolhida, assume "baixa"
   const prioridade = (texto(body.prioridade).toLowerCase() || "baixa");
   const responsavel = texto(body.responsavel);
   const solicitante = texto(body.solicitante);
@@ -1022,6 +1047,7 @@ function validarDemanda(corpo: unknown): Validacao {
     erros.prazo = "O prazo não pode ser anterior à data de abertura.";
   }
 
+  // O anexo é opcional e só confere nome, extensão e tamanho (o arquivo não chega aqui)
   let anexo: Anexo | null = null;
   if (body.anexo !== null && body.anexo !== undefined) {
     const a = body.anexo as Record<string, unknown>;
@@ -1061,7 +1087,7 @@ function validarDemanda(corpo: unknown): Validacao {
   };
 }
  
-// Nomes alternativos que apontam para um projeto do banco.
+// O nome "workflow" digitado no front aponta pro projeto "Sistema de Gestão" do banco
 const apelidosProjetos: Record<string, string> = {
   workflow: "Sistema de Gestão"
 };
