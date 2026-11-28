@@ -4,6 +4,7 @@
     box-sizing: border-box;
 }
 
+/* Imagem de fundo fixa. O cinza é reserva caso o fundo.jpeg não carregue */
 body {
     font-family: "Segoe UI", Arial, sans-serif;
 
@@ -23,6 +24,8 @@ body {
     padding: 30px 40px;
 }
 
+/* Botão de voltar com efeito de vidro fosco (fundo escuro translúcido + blur).
+O -webkit- é pro Safari */
 .botao-voltar {
     display: inline-block;
 
@@ -52,6 +55,7 @@ body {
     transform: translateY(-3px);
 }
 
+/* Faixa do topo com o seletor de projeto, mesmo efeito de vidro */
 .kanban-topo {
     margin-bottom: 30px;
 
@@ -89,12 +93,16 @@ body {
     font-size: 15px;
 }
 
+/* As colunas ficam lado a lado. O align-items: flex-start faz cada uma
+ter a altura própria, sem esticar até a mais alta */
 .kanban-board {
     display: flex;
     gap: 20px;
     align-items: flex-start;
 }
 
+/* Cada coluna ocupa o mesmo espaço (flex: 1) e tem altura fixa de 60% da tela.
+O min-width: 0 evita que um título grande estoure a coluna */
 .kanban-coluna {
     flex: 1;
     min-width: 0;
@@ -129,6 +137,7 @@ body {
     font-weight: 600;
 }
 
+/* Bolinha com a quantidade de cards da coluna */
 .kanban-coluna-topo span {
     padding: 4px 9px;
 
@@ -142,6 +151,8 @@ body {
     font-weight: 600;
 }
 
+/* Lista de cards da coluna: um embaixo do outro, com rolagem
+quando passa da altura da coluna */
 .kanban-cards {
     display: flex;
     flex-direction: column;
@@ -151,6 +162,7 @@ body {
     padding-right: 4px;
 }
 
+/* Select de trocar de projeto, no mesmo estilo de vidro */
 .seletor-projeto {
     width: 100%;
     max-width: 400px;
@@ -183,16 +195,21 @@ body {
     border-color: rgba(255, 255, 255, 0.40);
 }
 
+/* A lista de opções abre com fundo escuro, senão o texto branco some */
 .seletor-projeto option {
     background: #1F2937;
     color: #FFFFFF;
 }
 
+/* Complementa o .kanban-cards de cima: ocupa o resto da altura da coluna,
+mesmo vazio, pra dar área pra soltar um card */
 .kanban-cards {
     flex: 1;
     min-height: 80px;
 }
 
+/* Quando a coluna não tem nenhum card, mostra o aviso.
+Só funciona porque o JS deixa a div realmente vazia (replaceChildren) */
 .kanban-cards:empty::before {
     content: "Nenhuma demanda";
     display: block;
@@ -203,6 +220,7 @@ body {
     text-align: center;
 }
 
+/* Card de demanda. O cursor "grab" indica que dá pra arrastar */
 .kanban-card {
     position: relative;
 
@@ -220,6 +238,7 @@ body {
     transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
+/* Faixa colorida na lateral esquerda, a cor vem da variável --cor-prioridade */
 .kanban-card::before {
     content: "";
     position: absolute;
@@ -228,6 +247,8 @@ body {
     background: var(--cor-prioridade, #9CA3AF);
 }
 
+/* O JS coloca data-prioridade no card, e aqui cada valor define a cor da variável.
+Sem prioridade conhecida, fica o cinza padrão */
 .kanban-card[data-prioridade="critica"] { --cor-prioridade: #EF4444; }
 .kanban-card[data-prioridade="alta"]    { --cor-prioridade: #F97316; }
 .kanban-card[data-prioridade="media"]   { --cor-prioridade: #EAB308; }
@@ -243,6 +264,7 @@ body {
     cursor: grabbing;
 }
 
+/* Classe que o JS põe no card enquanto ele está sendo arrastado */
 .kanban-card.arrastando {
     opacity: 0.35;
     transform: scale(0.97);
@@ -275,6 +297,7 @@ body {
     font-weight: 600;
 }
 
+/* Etiqueta de prioridade: usa a mesma cor da faixa lateral do card */
 .etiqueta.prioridade {
     background: var(--cor-prioridade);
     border-color: transparent;
@@ -288,6 +311,7 @@ body {
     font-size: 12px;
 }
 
+/* Rodapé do card: avatar, responsável, prazo e botões de mover */
 .card-rodape {
     display: flex;
     align-items: center;
@@ -299,6 +323,7 @@ body {
     font-size: 12px;
 }
 
+/* Bolinha com a inicial do responsável */
 .card-avatar {
     flex: none;
 
@@ -315,6 +340,7 @@ body {
     font-weight: 700;
 }
 
+/* Nome do responsável: se for grande, corta com "..." em vez de quebrar linha */
 .card-responsavel {
     flex: 1;
     min-width: 0;
@@ -328,11 +354,13 @@ body {
     color: rgba(255, 255, 255, 0.75);
 }
 
+/* Prazo vencido (classe colocada pelo JS) fica em vermelho claro */
 .card-prazo.atrasado {
     color: #FCA5A5;
     font-weight: 700;
 }
 
+/* Botões ‹ › de mover o card pra coluna do lado */
 .card-mover {
     display: flex;
     gap: 4px;
@@ -358,12 +386,15 @@ body {
     background: rgba(255, 255, 255, 0.25);
 }
 
+/* Destaque da coluna onde o card vai ser solto (classe "alvo" colocada pelo JS) */
 .kanban-coluna.alvo {
     background: rgba(23, 26, 33, 0.75);
     border-color: rgba(255, 255, 255, 0.55);
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
 }
 
+/* Aviso que aparece no canto da tela (erro de rede, falha ao salvar...).
+O z-index alto deixa ele por cima de tudo */
 .kanban-aviso {
     position: fixed;
     right: 24px;
@@ -385,6 +416,8 @@ body {
     border-color: #EF4444;
 }
 
+/* Até 900px: as colunas empilham e cada uma ganha altura automática,
+com limite de 70% da tela e rolagem por dentro */
 @media (max-width: 900px) {
     .kanban-board {
         flex-direction: column;

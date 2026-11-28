@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <!-- Controle de acesso, carregado antes do resto da página -->
     <script src="../comum/controleAcesso.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -14,11 +15,14 @@
     <body>
 
         <div class="kanban-container">
+            <!-- Volta para a listagem de projetos -->
             <a href="../ListagemProjetos/indexListagemProjetos.html" class="botao-voltar">← Voltar para Projetos</a>
 
             <section class="kanban-topo">
                 <p class="subtitulo-topo">PROJETO</p>
 
+                <!-- Troca de projeto. Essas 3 opções são só de exemplo,
+                o JS apaga e coloca os projetos reais do usuário -->
                 <select class="seletor-projeto">
                     <option>Sistema Workflow</option>
                     <option>Projeto PataViva</option>
@@ -30,13 +34,19 @@
                 </p>
             </section>
 
+            <!-- Quadro com 4 colunas. O data-status de cada uma é o valor que o
+            backend usa (aberta, andamento, revisao, concluida), e o JS
+            usa ele pra saber quais cards vão em qual coluna -->
             <section class="kanban-board">
                 <div class="kanban-coluna" data-status="aberta">
                     <div class="kanban-coluna-topo">
                         <h2>A Fazer</h2>
+                        <!-- Contador de cards, o JS atualiza -->
                         <span>0</span>
                     </div>
 
+                    <!-- Os cards entram aqui. Quando fica vazio, o CSS mostra
+                    "Nenhuma demanda" -->
                     <div class="kanban-cards">
                             
                     </div>

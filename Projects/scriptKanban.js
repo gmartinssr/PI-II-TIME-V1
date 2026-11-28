@@ -1,3 +1,5 @@
+// Mesma regra das outras telas: porta 3030 usa o backend de teste (3333).
+// A URL vai só até /api porque aqui chamo várias rotas diferentes
 const API_URL =
     window.location.port === "3030"
         ? "http://localhost:3333/api"
@@ -6,8 +8,11 @@ const API_URL =
 const PAGINA_LOGIN = "../Login/indexLogin.html";
 const PAGINA_PROJETOS = "../ListagemProjetos/indexListagemProjetos.html";
 
+// Ordem das colunas no quadro. Os botões ‹ › usam essa ordem
+// pra saber qual é a coluna anterior e a próxima
 const COLUNAS = ["aberta", "andamento", "revisao", "concluida"];
 
+// Nome de cada coluna, usado nos textos dos botões de mover
 const NOMES_COLUNA = {
   aberta: "A Fazer",
   andamento: "Em Andamento",
@@ -22,8 +27,12 @@ const NOMES_PRIORIDADE = {
   baixa: "Baixa",
 };
 
+// Id do projeto vem da URL (?id=2), que a listagem de projetos monta no link.
+// Se não tiver id, o Number dá 0 e o iniciar() manda de volta pra listagem
 const idProjeto = Number(new URLSearchParams(window.location.search).get("id"));
 
+// demandas guarda tudo que está na tela. O id do card que está sendo arrastado
+// fica em idArrastado, e é null quando ninguém está arrastando
 let demandas = [];
 let nomeProjeto = "";
 let idArrastado = null;
@@ -32,6 +41,7 @@ const seletorProjeto = document.querySelector(".seletor-projeto");
 const colunas = document.querySelectorAll(".kanban-coluna");
 
 // Lê o usuário logado salvo na sessão.
+// Devolve null se não tiver nada ou se o JSON estiver quebrado
 function obterUsuario() {
   try {
     const salvo = sessionStorage.getItem("usuario");
@@ -50,12 +60,13 @@ function irParaLogin() {
   window.location.href = PAGINA_LOGIN;
 }
 
-// Data de hoje no formato AAAA-MM-DD.
+// O locale "sv-SE" devolve AAAA-MM-DD, formato que dá pra comparar
+// com o prazo direto como texto
 function hoje() {
   return new Date().toLocaleDateString("sv-SE");
 }
 
-// Converte AAAA-MM-DD para DD/MM/AAAA.
+// Converte AAAA-MM-DD para DD/MM/AAAA. Sem prazo, mostra "Sem prazo"
 function formatarData(data) {
   if (!data) return "Sem prazo";
   const [ano, mes, dia] = data.split("-");
@@ -67,7 +78,8 @@ function primeiraMaiuscula(texto) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-// Mostra um aviso que some depois de 5 segundos.
+// Mostra um aviso no canto da tela que some depois de 5 segundos.
+// O role="status" faz o leitor de tela avisar a mensagem
 function mostrarAviso(mensagem, erro = false) {
   const aviso = document.createElement("div");
   aviso.className = erro ? "kanban-aviso erro" : "kanban-aviso";
