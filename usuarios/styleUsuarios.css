@@ -10,12 +10,14 @@ body {
     color: #1F2937;
 }
 
+/* Menu de largura fixa na esquerda, conteúdo ocupando o resto */
 .layout {
     display: flex;
     min-height: 100vh;
     width: 100%;
 }
 
+/* Mesmo menu das outras telas. O azul é reserva caso a imagem não carregue */
 .sidebar {
     width: 220px;
     min-height: 100vh;
@@ -63,10 +65,12 @@ body {
     transform: translateX(3px);
 }
 
+/* Página atual no menu */
 .sidebar a.ativo {
     background-color: rgba(10, 65, 115, 0.85);
 }
 
+/* min-width: 0 evita o conteúdo estourar a largura dentro do flex */
 main {
     flex: 1;
     min-width: 0;
@@ -86,6 +90,7 @@ main {
     font-weight: 600;
 }
 
+/* Grade de uma coluna só, o cartão do perfil ocupa a largura toda */
 .conteudo {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -93,6 +98,7 @@ main {
     align-items: stretch;
 }
 
+/* Cartão branco com leve degradê e sombra */
 .card {
     background: linear-gradient(
         145deg,
@@ -133,6 +139,8 @@ main {
     border-bottom: 1px solid #E2E8F0;
 }
 
+/* Cada linha de dado (nome, email, usuário, cargo) vira uma caixinha cinza.
+Estiliza pelo id porque são só esses 4 parágrafos */
 #nome,
 #email,
 #usuario,
@@ -150,6 +158,7 @@ main {
     border-radius: 10px;
 }
 
+/* Rótulo (Nome:, Email:...) em azul, o valor fica na cor normal */
 #nome strong,
 #email strong,
 #usuario strong,
@@ -157,6 +166,8 @@ main {
     color: #174E87;
 }
 
+/* Estilo em comum dos dois botões. O "Alterar Senha" é um <button> e o
+"Ver Usuários" é um link, por isso o text-decoration: none */
 .botao-senha,
 .botao-usuarios {
     display: inline-block;
@@ -175,6 +186,7 @@ main {
     transition: 0.2s;
 }
 
+/* Deixa os dois botões lado a lado */
 .acoes-perfil {
     display: flex;
     align-items: center;
@@ -199,6 +211,8 @@ main {
     transform: translateY(-3px);
 }
 
+/* Formulário de senha: começa escondido (display: none) e some do layout
+até alguma coisa mudar isso. Ocupa quase metade da largura (49%) */
 .form-alterar-senha {
     display: none;
     background: linear-gradient(
@@ -248,14 +262,18 @@ main {
     outline: none;
 }
 
+/* Tirei o outline padrão, então o foco aparece pela borda azul */
 .form-alterar-senha input:focus {
     border-color: #174E87;
 }
 
+/* Borda vermelha quando o campo está com erro (classe colocada pelo JS) */
 .form-alterar-senha input.campo-invalido {
     border-color: #DC2626;
 }
 
+/* Mensagem de erro embaixo de cada campo. O min-height reserva o espaço,
+assim o formulário não "pula" quando uma mensagem aparece */
 .mensagem-campo {
     display: block;
     min-height: 18px;
@@ -264,6 +282,7 @@ main {
     font-size: 13px;
 }
 
+/* Mensagem geral. A cor vem da segunda classe: .erro (vermelho) ou .sucesso (verde) */
 .mensagem-formulario {
     min-height: 20px;
     margin-top: 10px;
@@ -301,6 +320,7 @@ main {
     background-color: #123E6B;
 }
 
+/* Botão verde de "Ver Usuários" */
 .botao-usuarios {
     background: linear-gradient(
         135deg,
@@ -319,6 +339,7 @@ main {
     transform: translateY(-3px);
 }
 
+/* Até 1000px: menu mais estreito */
 @media (max-width: 1000px) {
 
     .sidebar {
@@ -331,6 +352,8 @@ main {
 
 }
 
+/* Tablet/celular: o menu vira uma faixa no topo com os links rolando
+na horizontal, e o conteúdo fica em uma coluna */
 @media (max-width: 768px) {
 
     .layout {
@@ -378,6 +401,7 @@ main {
     }
 }
 
+/* Celular pequeno: botões empilhados e fontes menores */
 @media (max-width: 480px) {
 
     main {

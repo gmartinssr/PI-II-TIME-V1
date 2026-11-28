@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <!-- Controle de acesso, carregado antes do resto da página -->
     <script src="../comum/controleAcesso.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meu Perfil</title>
@@ -9,6 +10,7 @@
 </head>
 <body>
     <div class="layout">
+        <!-- Menu lateral, igual ao das outras telas. Aqui o "ativo" fica em Meu Perfil -->
         <aside class = "sidebar">
                 <h2>Workflow</h2>
 
@@ -46,6 +48,8 @@
                 </div>
             </section>
 
+            <!-- Cartão com os dados do usuário. Os <span> vazios de cada linha
+            são preenchidos pelo JS, o rótulo (Nome, Email...) já vem no HTML -->
             <section class="conteudo">
                 <div class="card">
                     <h2>Informações do Usuário</h2>
@@ -57,6 +61,8 @@
 
                     <p id="cargo"><strong>Cargo:</strong> <span></span></p>
 
+                    <!-- Botão que abre o formulário de senha (aqui embaixo)
+                    e o link para a lista de usuários -->
                     <div class="acoes-perfil">
                         <button class="botao-senha" type="button">Alterar Senha</button>
 
@@ -65,13 +71,19 @@
                         </a>
                     </div>
 
+                    <!-- Começa vazio. A classe "erro" deixa o texto vermelho
+                    quando o JS escrever alguma mensagem aqui -->
                     <p class="mensagem-formulario erro" id="avisoUsuarios"></p>
                 </div>
             </section>
 
+            <!-- Formulário de troca de senha. Começa escondido pelo CSS
+            (display: none) e só aparece depois do clique em "Alterar Senha" -->
             <section class="formulario">
                 <form class="form-alterar-senha">
 
+                     <!-- Cada campo tem o seu span de erro logo abaixo.
+                    Os ids das mensagens (mensagemSenhaAtual...) seguem o nome do input -->
                     <div class="campo">
                         <label for="senhaAtual">Senha atual:</label>
                         <input type="password" id="senhaAtual">
@@ -93,6 +105,7 @@
                     <button type="submit" class="botao-salvar-senha">
                         Salvar nova senha
                     </button>
+                    <!-- Mensagem geral do formulário (sucesso ou erro) -->
                     <p class="mensagem-formulario" id="mensagemFormulario"></p>
 
                 </form>
