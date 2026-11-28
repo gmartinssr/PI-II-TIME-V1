@@ -2,18 +2,21 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<!-- Controle de acesso, carregado antes do resto da página -->
 <script src="../comum/controleAcesso.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Workflow — Ver demanda</title>
+<!-- Fontes IBM Plex (texto e código), usadas pelo styleVisualizar.css -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styleVisualizar.css">
 
 </head>
-<body?>
+<body>
 
 <div class="page">
 
+  <!-- Topo com o nome do sistema e o link de volta pra lista de demandas -->
   <header class="app-header">
     <div class="brand">
       <h1>Workflow</h1>
@@ -23,21 +26,28 @@
     <a href="../lista-demanda/tela.html" class="back-link">&larr; Voltar para a lista</a>
   </header>
 
+  <!-- Faixa do título: código e nome da demanda à esquerda,
+  status e botão de editar à direita.
+  Os textos daqui são de exemplo, o JS troca pelos dados reais -->
   <div class="title-bar">
     <div class="title-bar-main">
       <span class="record-id">DEM-0142</span>
       <h2>Ajustar layout da tela de login</h2>
     </div>
     <div class="title-bar-actions">
+    <!-- A cor do status vem da segunda classe (status-andamento, status-aberto...) -->
       <span class="status-badge status-andamento">Em andamento</span>
       <a href="../Cadastro/Edição-de-Demandas/Cadastro e edição de demandas.html" class="btn-primary">Editar demanda</a>
     </div>
   </div>
 
+  <!-- Duas colunas: conteúdo principal à esquerda (.detail-main)
+  e a barra com os dados da demanda à direita (.detail-sidebar) -->
   <div class="detail-grid">
 
     <div class="detail-main">
 
+      <!-- Texto da descrição da demanda -->
       <div class="block">
         <h3>Descrição</h3>
         <p class="description-text">
@@ -48,6 +58,8 @@
         </p>
       </div>
 
+      <!-- Lista de arquivos anexados, cada item com ícone, nome e tamanho.
+      Esses dois itens são de exemplo -->
       <div class="block">
         <h3>Anexos</h3>
         <ul class="attachment-list">
@@ -64,6 +76,9 @@
         </ul>
       </div>
 
+          <!-- Comentários: o JS coloca os existentes dentro de #lista-comentarios
+          (começa vazia) e o formulário embaixo adiciona um novo.
+          O "required" faz o navegador barrar comentário vazio -->
           <div class="block">
       <h3>Comentários</h3>
 
@@ -87,6 +102,8 @@
 
     </div>
 
+     <!-- Barra lateral com os dados da demanda, separados em três grupos
+     por linhas (.info-divider): classificação, pessoas e datas -->
     <aside class="detail-sidebar">
       <div class="info-row">
         <span class="info-label">Status</span>
@@ -94,6 +111,7 @@
       </div>
       <div class="info-row">
         <span class="info-label">Prioridade</span>
+        <!-- A bolinha (.dot) pega a cor do texto, que vem de priority-alta -->
         <span class="priority-tag priority-alta"><span class="dot"></span>Alta</span>
       </div>
       <div class="info-row">
@@ -131,6 +149,7 @@
   </div>
 
 </div>
+<!-- Script por último pra o HTML já ter carregado antes de ele rodar -->
 <script src="visualizarDemanda.js"></script>
 </body>
 </html>
