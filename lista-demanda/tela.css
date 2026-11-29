@@ -427,36 +427,6 @@ tbody tr:hover {
     transform: translateY(-1px);
 }
 
-/* Botões de paginação, centralizados embaixo da tabela.
-Por enquanto só visual */
-.paginacao {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 7px;
-    margin-top: 24px;
-}
-
-.paginacao a {
-    min-width: 38px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 10px;
-    color: #174E87;
-    border: 1px solid #174E87;
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: 14px;
-    transition: 0.2s;
-}
-
-.paginacao a:hover,
-.paginacao .pagina-ativa {
-    background-color: #174E87;
-    color: #FFFFFF;
-}
 
 /* Até 1000px: menu mais estreito e cards mais juntos */
 @media (max-width: 1000px) {
@@ -573,9 +543,5 @@ na horizontal, e cards e filtros empilham */
 
     .card {
         padding: 16px;
-    }
-
-    .paginacao {
-        flex-wrap: wrap;
     }
 }
