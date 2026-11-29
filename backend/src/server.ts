@@ -484,10 +484,63 @@ app.get("/api/dashboard", async (_request, response) => {
         const pool = await iniciarPool();
         conexao = await pool.getConnection();
 
+        //Verificando o usuário e validando
+        const idUsuario = Number(_request.query.idUsuario);
+
+        if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+            response.status(400).json({
+                erro: "ID do usuário inválido."
+            });
+            return;
+        }
+
+        //Buscando o usuário pelo ID, acessando o banco de dados e verificando seu tipo de perfil
+        const buscaUsuario = await conexao.execute(
+            `SELECT id_perfil AS "idPerfil"
+            FROM usuario
+            WHERE id_usuario = :idUsuario
+            AND ativo = 1`,
+            { idUsuario },
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        const usuario = buscaUsuario.rows?.[0] as {
+            idPerfil: number;
+        } | undefined;
+
+        if (!usuario) {
+            response.status(401).json({
+                erro: "Usuário não encontrado ou inativo."
+            });
+            return;
+        }
+
+        const ehAdmin = Number(usuario.idPerfil) === 1;
+
+        //Filtro que será reutilizado nas consultas
+        const filtroUsuario = `
+            (
+                :ehAdmin = 1
+                OR EXISTS (
+                    SELECT 1
+                    FROM projeto_usuario pu
+                    WHERE pu.id_projeto = d.id_projeto
+                    AND pu.id_usuario = :idUsuario
+                )
+            )
+        `;
+
+        const binds = {
+            idUsuario,
+            ehAdmin: ehAdmin ? 1 : 0
+        };
+
         // Total geral de demandas
         const buscaTotal = await conexao.execute(
-            `SELECT COUNT(*) AS TOTAL FROM demanda`,
-            [],
+            `SELECT COUNT(*) AS TOTAL
+            FROM demanda d
+            WHERE ${filtroUsuario}`,
+            binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
@@ -499,10 +552,11 @@ app.get("/api/dashboard", async (_request, response) => {
         // e o switch converte pra chave que o front usa (abertas, andamento...)
         const buscaStatus = await conexao.execute(
             `SELECT LOWER(s.nome) AS NOME, COUNT(*) AS QUANTIDADE
-             FROM demanda d
-             JOIN status s ON s.id_status = d.id_status
-             GROUP BY LOWER(s.nome)`,
-            [],
+            FROM demanda d
+            JOIN status s ON s.id_status = d.id_status
+            WHERE ${filtroUsuario}
+            GROUP BY LOWER(s.nome)`,
+            binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
@@ -542,10 +596,11 @@ app.get("/api/dashboard", async (_request, response) => {
         // Mesma ideia para prioridades e tipos
         const buscaPrioridades = await conexao.execute(
             `SELECT LOWER(p.nome) AS NOME, COUNT(*) AS QUANTIDADE
-             FROM demanda d
-             JOIN prioridade p ON p.id_prioridade = d.id_prioridade
-             GROUP BY LOWER(p.nome)`,
-            [],
+            FROM demanda d
+            JOIN prioridade p ON p.id_prioridade = d.id_prioridade
+            WHERE ${filtroUsuario}
+            GROUP BY LOWER(p.nome)`,
+            binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
@@ -580,10 +635,11 @@ app.get("/api/dashboard", async (_request, response) => {
 
         const buscaTipos = await conexao.execute(
             `SELECT LOWER(t.nome) AS NOME, COUNT(*) AS QUANTIDADE
-             FROM demanda d
-             JOIN tipo_demanda t ON t.id_tipo = d.id_tipo
-             GROUP BY LOWER(t.nome)`,
-            [],
+            FROM demanda d
+            JOIN tipo_demanda t ON t.id_tipo = d.id_tipo
+            WHERE ${filtroUsuario}
+            GROUP BY LOWER(t.nome)`,
+            binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
@@ -627,8 +683,9 @@ app.get("/api/dashboard", async (_request, response) => {
              JOIN prioridade p ON p.id_prioridade = d.id_prioridade
              WHERE LOWER(s.nome) = 'aberta'
                AND LOWER(p.nome) = 'crítica'
+               AND ${filtroUsuario}
              ORDER BY d.prazo ASC NULLS LAST`,
-            [],
+            binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
@@ -648,8 +705,9 @@ app.get("/api/dashboard", async (_request, response) => {
              FROM demanda d
              WHERE d.prazo >= TRUNC(SYSDATE)
                AND d.prazo < TRUNC(SYSDATE) + 8
+               AND ${filtroUsuario}
              ORDER BY d.prazo ASC`,
-            [],
+            binds,
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 
@@ -703,6 +761,40 @@ app.get("/api/demandas", async (request, response) => {
         const pool = await iniciarPool();
         conexao = await pool.getConnection();
 
+        //Verificando o perfil e o login
+        const idUsuario = Number(request.query.idUsuario);
+
+        if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+            response.status(400).json({
+                valido: false,
+                erro: "ID do usuário inválido."
+            });
+            return;
+        }
+
+        const buscaUsuario = await conexao.execute(
+            `SELECT id_perfil AS "idPerfil"
+            FROM usuario
+            WHERE id_usuario = :idUsuario
+            AND ativo = 1`,
+            { idUsuario },
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        const usuario = buscaUsuario.rows?.[0] as {
+            idPerfil: number;
+        } | undefined;
+
+        if (!usuario) {
+            response.status(401).json({
+                valido: false,
+                erro: "Usuário não encontrado ou inativo."
+            });
+            return;
+        }
+
+        const ehAdmin = Number(usuario.idPerfil) === 1;
+
         const {
             status,
             prioridade,
@@ -714,9 +806,26 @@ app.get("/api/demandas", async (request, response) => {
 
         // Cada filtro só entra no WHERE se vier na URL. Valor fora da lista dá erro 400
         const filtros: string[] = [];
-        const binds: Record<string, string> = {};
+        const binds: (string | number)[] = [
+            ehAdmin ? 1 : 0,
+            idUsuario
+        ];
 
+        //Verifica se está ativo
         filtros.push("pr.ativo = 1");  
+
+        //Verifica se é administrador
+        filtros.push(`
+            (
+                :ehAdmin = 1
+                OR EXISTS (
+                    SELECT 1
+                    FROM projeto_usuario pu
+                    WHERE pu.id_projeto = d.id_projeto
+                    AND pu.id_usuario = :idUsuario
+                )
+            )
+        `);
 
         // Traduz o valor da URL (andamento) para o nome que está no banco (Em andamento)
         const opcoesStatus: Record<string, string> = {
@@ -738,8 +847,8 @@ app.get("/api/demandas", async (request, response) => {
                 return;
             }
 
-            filtros.push("LOWER(s.nome) = LOWER(:status)");
-            binds.status = valor;
+            filtros.push("LOWER(p.nome) = LOWER(:prioridade)");
+            binds.push(valor);
         }
 
         const opcoesPrioridade: Record<string, string> = {
@@ -761,7 +870,7 @@ app.get("/api/demandas", async (request, response) => {
             }
 
             filtros.push("LOWER(p.nome) = LOWER(:prioridade)");
-            binds.prioridade = valor;
+            binds.push(valor);
         }
 
         const opcoesTipo: Record<string, string> = {
@@ -783,7 +892,7 @@ app.get("/api/demandas", async (request, response) => {
             }
 
             filtros.push("LOWER(td.nome) = LOWER(:tipo)");
-            binds.tipo = valor;
+            binds.push(valor);
         }
 
         if (typeof busca === "string" && busca.trim() !== "") {
@@ -791,7 +900,8 @@ app.get("/api/demandas", async (request, response) => {
                 "(LOWER(d.titulo) LIKE :busca OR LOWER(d.descricao) LIKE :busca)"
             );
 
-            binds.busca = `%${busca.trim().toLowerCase()}%`;
+            const valorBusca = `%${busca.trim().toLowerCase()}%`;
+            binds.push(valorBusca, valorBusca);
         }
 
         // Só colunas desta lista podem ordenar, isso evita SQL injection no ORDER BY
@@ -878,6 +988,10 @@ app.get("/api/demandas", async (request, response) => {
             ${where}
             ${orderBy}
         `;
+
+
+        console.log("SQL GERADA:", sql);
+        console.log("BINDS:", binds);
 
         const resultado = await conexao.execute<DemandaBanco>(
             sql,
@@ -1092,22 +1206,66 @@ const apelidosProjetos: Record<string, string> = {
   workflow: "Sistema de Gestão"
 };
 
-// Lista os projetos ativos.
-app.get("/api/projetos", async (_request, response) => {
+// Lista somente os projetos que o usuário logado pode acessar.
+app.get("/api/projetos", async (request, response) => {
+    const idUsuario = Number(request.query.idUsuario);
+
+    if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+        response.status(400).json({
+            mensagem: "ID do usuário inválido."
+        });
+        return;
+    }
+
     let conexao: oracledb.Connection | undefined;
 
     try {
         const pool = await iniciarPool();
         conexao = await pool.getConnection();
 
+        // Verifica se o usuário existe, está ativo e identifica seu perfil.
+        const consultaUsuario = await conexao.execute(
+            `SELECT id_perfil AS "idPerfil"
+             FROM usuario
+             WHERE id_usuario = :idUsuario
+               AND ativo = 1`,
+            { idUsuario },
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+
+        const usuario = consultaUsuario.rows?.[0] as
+            { idPerfil: number } | undefined;
+
+        if (!usuario) {
+            response.status(401).json({
+                mensagem: "Usuário não encontrado ou inativo."
+            });
+            return;
+        }
+
+        const ehAdmin = Number(usuario.idPerfil) === 1;
+
+        // Administrador vê todos; os demais veem somente seus projetos.
         const resultado = await conexao.execute(
             `SELECT
-                id_projeto AS "idProjeto",
-                nome       AS "nome"
-             FROM projeto
-             WHERE ativo = 1
-             ORDER BY nome`,
-            [],
+                pr.id_projeto AS "idProjeto",
+                pr.nome AS "nome"
+             FROM projeto pr
+             WHERE pr.ativo = 1
+               AND (
+                    :ehAdmin = 1
+                    OR EXISTS (
+                        SELECT 1
+                        FROM projeto_usuario pu
+                        WHERE pu.id_projeto = pr.id_projeto
+                          AND pu.id_usuario = :idUsuario
+                    )
+               )
+             ORDER BY pr.nome`,
+            {
+                ehAdmin: ehAdmin ? 1 : 0,
+                idUsuario
+            },
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
 

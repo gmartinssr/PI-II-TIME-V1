@@ -33,10 +33,17 @@ function calcularPorcentagem(valor, total) {
     return (valor / total) * 100;
 }
 
-// GET /api/dashboard: preenche os totais, as barras e as listas de alerta.
-// TODO: a URL está fixa na porta 3000. Nas outras telas escolho 3333 quando
-// o front roda na 3030, aqui falta isso
-fetch("http://localhost:3000/api/dashboard")
+// Recupera os dados do usuário que realizou o login
+const usuarioLogado = JSON.parse(sessionStorage.getItem("usuario"));
+
+// Define a URL do backend de acordo com a porta do frontend
+const apiUrl =
+    window.location.port === "3030"
+        ? "http://localhost:3333/api/dashboard"
+        : "http://localhost:3000/api/dashboard";
+
+// GET /api/dashboard: envia o ID do usuário para filtrar as demandas
+fetch(`${apiUrl}?idUsuario=${usuarioLogado.idUsuario}`)
     .then(response => response.json())
     .then(dados => {
         console.log("Dados recebidos do backend:", dados);

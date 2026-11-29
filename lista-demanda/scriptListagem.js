@@ -19,6 +19,9 @@ const API_URL =
         ? "http://localhost:3333/api/demandas"
         : "http://localhost:3000/api/demandas";
 
+
+const usuarioLogado = JSON.parse(sessionStorage.getItem("usuario"));
+
 // Apaga as linhas de exemplo do HTML e monta uma linha por demanda.
 // O backend manda os valores em minúsculo (critica, andamento...),
 // aqui eu converto pro texto bonito e pra classe de cor do badge.
@@ -106,7 +109,9 @@ function renderizarDemandas() {
 // Se a API falhar, mostra o aviso no lugar da tabela
 async function carregarDemandas() {
     try {
-        const resposta = await fetch(API_URL);
+        const resposta = await fetch(
+            `${API_URL}?idUsuario=${usuarioLogado.idUsuario}`
+        );
 
         if (!resposta.ok) {
             throw new Error("Erro ao buscar demandas.");

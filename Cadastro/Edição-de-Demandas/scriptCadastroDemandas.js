@@ -416,8 +416,10 @@ async function carregarProjetos() {
     const select = pegar("projeto");
 
     try {
+        const sessao = JSON.parse(sessionStorage.getItem("usuario"));
+
         const resposta = await fetch(
-            API_DEMANDAS.replace("/demandas", "/projetos")
+            `${API_DEMANDAS.replace("/demandas", "/projetos")}?idUsuario=${sessao.idUsuario}`
         );
 
         if (!resposta.ok) {
